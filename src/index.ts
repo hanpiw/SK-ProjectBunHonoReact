@@ -2,7 +2,7 @@
 import { Hono } from 'hono'
 
 // import routes utama
-import { Routes } from './routes'
+import { Routes } from './routes/index.js'
 
 // import cors bawaan dari Hono
 import { cors } from 'hono/cors'

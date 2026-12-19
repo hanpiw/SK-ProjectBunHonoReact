@@ -2,13 +2,13 @@
 import type { Context } from 'hono'
 
 // import prisma client
-import prisma from '../../prisma/client'
+import prisma from '../../prisma/client/index.js'
 
 // import type RegisterRequest
-import type { RegisterRequest } from '../types/auth'
+import type { RegisterRequest } from '../types/auth.js'
 
 // import helper password
-import { hashPassword } from '../utils/password'
+import { hashPassword } from '../utils/password.js'
 
 // controller register
 export const register = async (c: Context) => {

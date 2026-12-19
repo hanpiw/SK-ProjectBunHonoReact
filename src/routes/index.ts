@@ -2,25 +2,25 @@
 import { Hono } from 'hono';
 
 //import middleware validateBody
-import { validateBody } from '../middlewares/validate.middleware';
+import { validateBody } from '../middlewares/validate.middleware.js';
 
 //import middleware auth
-import { verifyToken } from '../middlewares/auth.middleware';
+import { verifyToken } from '../middlewares/auth.middleware.js';
 
 //import schema auth
-import { registerSchema, loginSchema } from '../schemas/auth.schema';
+import { registerSchema, loginSchema } from '../schemas/auth.schema.js';
 
 //import schema user
-import { createUserSchema, updateUserSchema } from '../schemas/user.schema';
+import { createUserSchema, updateUserSchema } from '../schemas/user.schema.js';
 
 //import controller register
-import { register } from '../controllers/registerController';
+import { register } from '../controllers/registerController.js';
 
 //import controller login
-import { login } from '../controllers/loginController';
+import { login } from '../controllers/loginController.js';
 
 //import controller user
-import { getUsers, createUser, getUserById, updateUser, deleteUser } from '../controllers/userController';
+import { getUsers, createUser, getUserById, updateUser, deleteUser } from '../controllers/userController.js';
 
 //inistialize router
 const router = new Hono()

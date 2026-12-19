@@ -2,13 +2,13 @@
 import type { Context } from 'hono'
 
 // import prisma client
-import prisma from '../../prisma/client'
+import prisma from '../../prisma/client/index.js'
 
 // import type Loginrequest
-import type { Loginrequest } from '../types/auth'
+import type { Loginrequest } from '../types/auth.js'
 
 // import helper password
-import { verifyPassword } from '../utils/password'
+import { verifyPassword } from '../utils/password.js'
 
 // import sign dari Hono JWT helper
 import { sign } from 'hono/jwt'

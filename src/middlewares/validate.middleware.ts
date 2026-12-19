@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { MiddlewareHandler } from 'hono'
 
 // import formatZodErrors dari utils
-import { formatZodErrors } from '../utils/validation'
+import { formatZodErrors } from '../utils/validation.js'
 
 export function validateBody<T extends z.ZodTypeAny>(schema: T): MiddlewareHandler {
     return async (c, next) => {

@@ -1,5 +1,5 @@
 // import PrismaClient dari @prisma/client
-import { PrismaClient } from '../generated/prisma/client'
+import { PrismaClient } from '../generated/prisma/client.js'
 
 // inisialisasi prisma client
 const prisma = new PrismaClient()

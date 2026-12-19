@@ -2,13 +2,13 @@
 import type { Context } from 'hono'
 
 // import prisma client
-import prisma from '../../prisma/client'
+import prisma from '../../prisma/client/index.js'
 
 // import type UserCreateRequest dan UserUpdaterequest
-import type { UserCreateRequest, UserUpdaterequest } from '../types/user'
+import type { UserCreateRequest, UserUpdaterequest } from '../types/user.js'
 
 // import helper password
-import { hashPassword } from '../utils/password'
+import { hashPassword } from '../utils/password.js'
 
 /**
  * @param c
