@@ -7,6 +7,9 @@ import prisma from '../../prisma/client'
 // import type RegisterRequest
 import type { RegisterRequest } from '../types/auth'
 
+// import helper password
+import { hashPassword } from '../utils/password'
+
 // controller register
 export const register = async (c: Context) => {
     try {
@@ -36,8 +39,8 @@ export const register = async (c: Context) => {
             )
         }
 
-        // Hash password (Bun gunakan Argon2id secara default)
-        const hashedPassword = await Bun.password.hash(password)
+        // Hash password dengan bcrypt agar kompatibel dengan Node.js
+        const hashedPassword = await hashPassword(password)
 
         // Buat user baru (jangan expose password di select)
         const user = await prisma.user.create({

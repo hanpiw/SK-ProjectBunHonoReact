@@ -6,7 +6,7 @@ Proyek ini cocok sebagai starter atau bahan belajar alur autentikasi JWT, valida
 
 ## Fitur
 
-- Registrasi dan login pengguna dengan password yang di-hash memakai `Bun.password` (Argon2id).
+- Registrasi dan login pengguna dengan password yang di-hash memakai `bcryptjs` (kompatibel Node.js dan Bun). Hash Argon2id lama tetap didukung saat backend dijalankan dengan Bun.
 - Autentikasi JWT dengan masa berlaku token 1 jam.
 - CRUD pengguna yang dilindungi token: lihat daftar, detail, tambah, ubah, dan hapus.
 - Validasi body request memakai Zod dengan pesan error berbahasa Indonesia.
@@ -115,7 +115,7 @@ bun install
 bun run dev
 ```
 
-Buka `http://localhost:5173`. Frontend mengarah ke `http://localhost:3000` (diatur di `frontend-react-bun-ts/src/services/api.tsx`), jadi ubah nilai `baseURL` di file tersebut jika backend berjalan di port lain.
+Buka `http://localhost:5173`. Frontend membaca alamat backend dari `VITE_API_BASE_URL` dan memakai fallback `http://localhost:3000` jika variabel itu belum diisi. Pengaturan Axios ada di `frontend-react-bun-ts/src/services/api.tsx`.
 
 ## Endpoint API
 
@@ -203,7 +203,8 @@ Dari root proyek (backend):
 | Perintah | Kegunaan |
 |---|---|
 | `bun install` | Install dependensi backend |
-| `bun run --hot src/index.ts` | Jalankan backend dengan hot reload |
+| `bun run dev` | Jalankan backend dengan hot reload |
+| `bun run start` | Jalankan backend tanpa hot reload |
 | `bunx prisma generate` | Generate Prisma Client |
 | `bunx prisma migrate dev` | Jalankan migrasi database |
 | `bunx prisma studio` | Buka Prisma Studio untuk melihat data |
@@ -217,9 +218,30 @@ Dari `frontend-react-bun-ts/`:
 | `bun run lint` | Jalankan ESLint |
 | `bun run preview` | Pratinjau hasil build |
 
+## Deploy ke Vercel
+
+Frontend dan backend disiapkan untuk menjadi dua project Vercel dari repository yang sama.
+
+### Frontend
+
+1. Import repository ini di Vercel.
+2. Atur **Root Directory** ke `frontend-react-bun-ts` dan pilih preset **Vite**.
+3. Gunakan build command `bun run build` dengan output directory `dist`.
+4. Tambahkan environment variable `VITE_API_BASE_URL` berisi URL publik backend, misalnya `https://nama-backend.vercel.app`. Jika belum diisi, frontend memanggil `http://localhost:3000`.
+5. `frontend-react-bun-ts/vercel.json` sudah menangani rewrite SPA agar rute seperti `/admin/users` tetap bisa di-refresh.
+
+### Backend
+
+1. Buat project Vercel kedua dari repository yang sama dengan **Root Directory** di root repo dan preset **Hono**. Runtime default Vercel adalah Node.js.
+2. Isi environment variable `DATABASE_URL` dengan MySQL yang bisa diakses publik dari Vercel dan `JWT_SECRET` dengan nilai rahasia yang kuat.
+3. Jalankan migrasi ke database cloud, misalnya `bunx prisma migrate deploy`, sebelum aplikasi dipakai.
+4. Script `postinstall` menjalankan `prisma generate`. File `vercel.json` di root menyertakan Prisma Client hasil generate di dalam function, dan `prisma/schema.prisma` sudah memuat target engine `rhel-openssl-3.0.x` untuk Vercel.
+5. Setelah backend punya URL publik, isi `VITE_API_BASE_URL` di project frontend lalu redeploy frontend.
+
 ## Catatan Penting
 
 - File `.env`, `node_modules`, hasil build, dan Prisma Client hasil generate sudah diabaikan oleh Git.
 - Jangan pernah membagikan `JWT_SECRET` atau kredensial database. Di kode backend, nilai cadangan `'default'` hanya untuk pengembangan; selalu set `JWT_SECRET` di lingkungan nyata.
+- Pengguna yang dibuat sebelum perubahan password memakai hash Argon2id dari `Bun.password`. Hash tersebut tetap bisa diverifikasi saat backend dijalankan dengan Bun, tetapi tidak bisa diverifikasi di runtime Node.js. Atur ulang password pengguna lama sebelum memindahkannya ke backend Node.js.
 - CORS saat ini terbuka untuk semua origin (`cors()` tanpa konfigurasi) dan token frontend disimpan di cookie yang bisa dibaca JavaScript. Untuk produksi, batasi origin CORS, gunakan cookie `HttpOnly`/`Secure`, dan tambahkan perlindungan lain seperti rate limiting.
-- Jika port backend diubah, sesuaikan `baseURL` di `frontend-react-bun-ts/src/services/api.tsx`.
+- Alamat backend diatur lewat `VITE_API_BASE_URL` (lihat `frontend-react-bun-ts/src/services/api.tsx`).

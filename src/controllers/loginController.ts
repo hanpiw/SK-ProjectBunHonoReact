@@ -7,6 +7,9 @@ import prisma from '../../prisma/client'
 // import type Loginrequest
 import type { Loginrequest } from '../types/auth'
 
+// import helper password
+import { verifyPassword } from '../utils/password'
+
 // import sign dari Hono JWT helper
 import { sign } from 'hono/jwt'
 
@@ -34,7 +37,7 @@ export const login = async (c: Context) => {
 
         // cek password
         const isPasswordValid = user.password
-            ? await Bun.password.verify(password, user.password)
+            ? await verifyPassword(password, user.password)
             : false
 
         // jika password salah

@@ -7,6 +7,9 @@ import prisma from '../../prisma/client'
 // import type UserCreateRequest dan UserUpdaterequest
 import type { UserCreateRequest, UserUpdaterequest } from '../types/user'
 
+// import helper password
+import { hashPassword } from '../utils/password'
+
 /**
  * @param c
  * @returns
@@ -73,8 +76,8 @@ export const createUser = async (c: Context) => {
             )
         }
 
-        // Hash password (Bun gunakan Argon2id secara default)
-        const hashedPassword = await Bun.password.hash(password)
+        // Hash password dengan bcrypt agar kompatibel dengan Node.js
+        const hashedPassword = await hashPassword(password)
 
         // Buat user baru (jangan expose password di select)
         const user = await prisma.user.create({
@@ -206,7 +209,7 @@ export const updateUser = async (c: Context) => {
                 name,
                 username,
                 email,
-                password: password ? await Bun.password.hash(password) : user.password,
+                password: password ? await hashPassword(password) : user.password,
             },
             select: {
                 id: true,
